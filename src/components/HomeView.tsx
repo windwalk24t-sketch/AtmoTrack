@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BookOpen,
   CodeXml,
-  Download,
   ExternalLink,
   Flame,
   UserCheck,
@@ -29,52 +28,6 @@ type InfoModalType = 'developer' | 'why' | 'sources' | null;
 export function HomeView({ user, onStartAccess, onOpenProfileOrAuth }: HomeViewProps) {
   const [modal, setModal] = useState<InfoModalType>(null);
   const [timelineTab, setTimelineTab] = useState<'hanoi' | 'global'>('hanoi');
-  const [downloading, setDownloading] = useState(false);
-  const [downloadMsg, setDownloadMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    null
-  );
-
-  const handleDownloadStandaloneHtml = async () => {
-    setDownloading(true);
-    setDownloadMsg(null);
-    try {
-      const resp = await fetch('/assets/aistudio/atmotrack_56e003f2.html', { cache: 'no-store' });
-      let blob: Blob | null = null;
-      if (resp.ok) {
-        const text = await resp.text();
-        if (text.includes('AtmoTrack')) {
-          blob = new Blob([text], { type: 'text/html;charset=utf-8' });
-        }
-      }
-      if (!blob) {
-        const cloned = document.documentElement.cloneNode(true) as HTMLElement;
-        const rootEl = cloned.querySelector('#root');
-        if (rootEl) rootEl.innerHTML = '';
-        blob = new Blob([`<!doctype html>\n${cloned.outerHTML}`], {
-          type: 'text/html;charset=utf-8',
-        });
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'atmotrack.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      setDownloadMsg({
-        type: 'success',
-        text: 'Đã tải xuống tệp atmotrack.html (phiên bản HTML độc lập).',
-      });
-    } catch (err) {
-      setDownloadMsg({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Tải tệp HTML thất bại, vui lòng thử lại.',
-      });
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
@@ -132,31 +85,6 @@ export function HomeView({ user, onStartAccess, onOpenProfileOrAuth }: HomeViewP
               </button>
             </div>
 
-            <div className="pt-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleDownloadStandaloneHtml}
-                  disabled={downloading}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{downloading ? 'Đang đóng gói 1 file HTML...' : 'Tải về 1 file HTML duy nhất'}</span>
-                </button>
-                <span className="text-xs text-slate-500">
-                  Gộp toàn bộ HTML, CSS, JavaScript &amp; hình ảnh thành tệp atmotrack.html chạy trực tiếp trên trình duyệt hoặc Tiiny.host.
-                </span>
-              </div>
-              {downloadMsg && (
-                <p
-                  className={`text-xs font-medium ${
-                    downloadMsg.type === 'error' ? 'text-rose-700' : 'text-emerald-800'
-                  }`}
-                >
-                  {downloadMsg.text}
-                </p>
-              )}
-            </div>
           </div>
 
           <div className="lg:col-span-4 bg-[#F6F8F6] border border-slate-200 rounded-xl p-6 space-y-4">
