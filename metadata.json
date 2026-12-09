@@ -1,0 +1,6 @@
+{
+  "name": "AtmoTrack",
+  "description": "Ứng dụng tính toán và theo dõi lượng khí gây ô nhiễm môi trường (CO2, CH4, SO2, N2O, NOx) phát thải từ sinh hoạt hằng ngày cho cá nhân và gia đình.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
